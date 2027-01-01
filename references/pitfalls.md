@@ -1,6 +1,6 @@
 # 踩过的坑（实测，避免重复摸索）
 
-环境：Windows + TwinCAT 3.1.4024.64（XAE Shell 15.0）+ WorkBuddy 沙箱。
+环境：Windows + TwinCAT 3.1.4024.64（XAE Shell 15.0）+ AI 客户端沙箱。
 
 ## 1. PowerShell 这条路基本走不通
 

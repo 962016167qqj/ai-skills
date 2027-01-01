@@ -1,6 +1,6 @@
 # 直接修改当前打开的 XAE 工程（COM 内存接口）
 
-**适用**：XAE 已打开目标工程，目标 POU（声明/主实现）或某个 Action 的文本已在编辑器打开；不想关闭/重新打开工程。已在本机 TcXaeShell 15.0 + TwinCAT 3.1.4024.64 实测：修改 `PRG_Auto` 的 `DeclarationText` / `ACT_ST` 的 `ImplementationText`，`doc.Save()` 后当前窗口直接更新、磁盘同步，XAE 不关；编译另用独立副本。
+**适用**：XAE 已打开目标工程，目标 POU（声明/主实现）或某个 Action 的文本已在编辑器打开；不想关闭/重新打开工程。已在本机 TcXaeShell 15.0 + TwinCAT 3.1.4024.64 实测：修改 `PRG_Example` 的 `DeclarationText` / `ACT_Main` 的 `ImplementationText`，`doc.Save()` 后当前窗口直接更新、磁盘同步，XAE 不关；编译另用独立副本。
 
 **前提**：pywin32；XAE 与调用进程同一权限级别；目标 POU/Action 已在编辑器打开（`d.Documents` 能看到对应文档）。`Solution.Saved=False` 不一定代表目标文档未保存，先检查 `d.Documents` 里每个文档的 `Saved`。
 
@@ -13,9 +13,9 @@ import xml.etree.ElementTree as ET
 import shutil
 
 SOLUTION = Path(r"D:\proj\MyProject.sln")
-POU_TREE = r"TIPC^<PLC名>^<PLC Project>^POUs^PRG_Auto"
-ACTION = "ACT_ST"
-POU_FILE = Path(r"D:\proj\MyProject\...\PRG_Auto.TcPOU")
+POU_TREE = r"TIPC^<PLC名>^<PLC Project>^POUs^PRG_Example"
+ACTION = "ACT_Main"
+POU_FILE = Path(r"D:\proj\MyProject\...\PRG_Example.TcPOU")
 
 # 1) 挂到正在运行的、打开目标解决方案的 XAE
 r = pythoncom.GetRunningObjectTable()
@@ -57,17 +57,17 @@ new_decl = decl.replace("OLD", "NEW")
 p.DeclarationText = new_decl
 
 # 5) 找到对应文档并保存（动作是 <POU>.TcPOU;<POU>.<Action>）
-doc = next(i for i in d.Documents if i.Name.endswith(";PRG_Auto.ACT_ST"))
+doc = next(i for i in d.Documents if i.Name.endswith(";PRG_Example.ACT_Main"))
 print(doc.Save(), doc.Saved)
 
 # 6) 读回磁盘 XML 核对
-disk = ET.parse(POU_FILE).find('.//Action[@Name="ACT_ST"]/Implementation/ST').text
+disk = ET.parse(POU_FILE).find('.//Action[@Name="ACT_Main"]/Implementation/ST').text
 assert disk.splitlines() == a.ImplementationText.splitlines()
 ```
 
 ## 文档名与树项
 
-- `d.Documents` 里：POU 本身名称形如 `PRG_Auto.TcPOU`；Action 名称形如 `PRG_Auto.TcPOU;PRG_Auto.ACT_ST`。先列出 `[(i.Name, i.Saved) for i in d.Documents]` 再匹配，不要猜。
+- `d.Documents` 里：POU 本身名称形如 `PRG_Example.TcPOU`；Action 名称形如 `PRG_Example.TcPOU;PRG_Example.ACT_Main`。先列出 `[(i.Name, i.Saved) for i in d.Documents]` 再匹配，不要猜。
 - 树项路径从 XAE 项目树取；本机实测 `Solution.Projects.Item(1).Object` 是 `ITcSysManager15`，`LookupTreeItem` 可返回 POU/Action 树项，`.DeclarationText` / `.ImplementationText` 可读写。
 - 目标文档没打开时 `d.Documents` 找不到它；不要硬造文档对象。让用户在 XAE 打开该 POU/Action，或改走文件层流程（保存 → 关闭 → 改文件 → 重开）。
 

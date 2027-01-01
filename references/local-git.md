@@ -1,9 +1,9 @@
 # TwinCAT 本地 Git 操作
 
-适用于已纳入本地 Git 的工程。钢网吊装先看 D:/QQJ工程/2026/03广州钢网搬运/钢网吊装_Git/打开工程.md。原版本库只读，不上传代码。
+适用于已纳入本地 Git 的工程。若工程目录另有本地说明文件（例如“打开工程.md”），先按说明核对工程与分支；原版本库只读，不上传代码。
 
 1. 在实际解决方案目录执行 git rev-parse --show-toplevel、git worktree list、git status --short --branch、git log -1 --oneline。比对 XAE 正在打开的完整路径和用户指定基点，不能仅凭工程标题选版本。
-2. Codex 使用 codex，WorkBuddy 使用 workbuddy。若需从 develop 起步，先用 git rev-list --left-right --count HEAD...develop 看分叉。干净且只落后时可按任务 git merge --ff-only develop。已分叉先审查各自改动。
+2. 工作分支按项目约定命名，不直接改 develop/main。若需从 develop 起步，先用 git rev-list --left-right --count HEAD...develop 看分叉。干净且只落后时可按任务 git merge --ff-only develop。已分叉先审查各自改动。
 3. 检查 git diff、git diff --cached 及新增文件。未保存的编辑器内容不会进入 Git。现场修改先备份，明确属于任务的已保存改动单独提交为恢复点，保留其他暂存内容。禁止强制切换、清理、重置或擅自关闭编辑器。
 4. 记录起点提交号、需求和验收条件。改动时写清中文注释，保留现场确认过的接口。不要跟踪许可、口令、缓存、_Boot 或编译产物。仅 git add -- 指定文件。
 5. 用 git diff --cached --check 和 git diff --cached 核对。按 code-review 对照基点检查规范及需求，包含新增文件。按本技能在隔离副本执行 tc_verify.py、tc_build.py，检查本次构建记录和新产物。失败或未测如实记录，不把命令退出码当成通过。**改完立即按本条提交，不要让用户提醒；只 git add -- 本次指定文件，无关的未提交/未跟踪文件不要带入；提交说明写清中文用途、测试结果和未测项。**
