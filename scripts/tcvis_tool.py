@@ -584,7 +584,7 @@ def main():
 
     p = sub.add_parser("clone-element", help="从模板画面复制一个元素到目标画面")
     p.add_argument("--plc-dir", required=True)
-    p.add_argument("--visu", required=True, help="目标画面文件名或画面 Name，如 HoistPos")
+    p.add_argument("--visu", required=True, help="目标画面文件名或画面 Name，如 MainVisu")
     p.add_argument("--from-visu", required=True, help="模板所在画面，如 Visualization")
     p.add_argument("--from-index", type=int, required=True, help="模板元素下标（用 list 子命令查看）")
     p.add_argument("--x", type=int); p.add_argument("--y", type=int)
