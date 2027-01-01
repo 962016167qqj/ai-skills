@@ -24,8 +24,8 @@
 ### 1. 备份与摸底
 
 ```bash
-python <skill>/scripts/tcvis_tool.py backup --plc-dir "<RebarMeshPLC 目录>" --tag 20261226
-python <skill>/scripts/tcvis_tool.py list --file "<PLC目录>\VISUs\HoistPos.TcVIS"
+python <skill>/scripts/tcvis_tool.py backup --plc-dir "<PLC 工程目录>" --tag 20260101
+python <skill>/scripts/tcvis_tool.py list --file "<PLC目录>\VISUs\MainVisu.TcVIS"
 python <skill>/scripts/tcvis_tool.py validate --plc-dir "<PLC目录>"
 ```
 
@@ -44,7 +44,7 @@ python <skill>/scripts/tcvis_tool.py validate --plc-dir "<PLC目录>"
 - 新文字用脚本分配编号（自动取未用号段并校验不冲突）：
 
 ```bash
-python <skill>/scripts/tcvis_tool.py add-text --plc-dir "<PLC目录>" --text "回零频率(Hz)"
+python <skill>/scripts/tcvis_tool.py add-text --plc-dir "<PLC目录>" --text "频率设定(Hz)"
 ```
 
 ### 4. 常见控件做法
@@ -52,8 +52,8 @@ python <skill>/scripts/tcvis_tool.py add-text --plc-dir "<PLC目录>" --text "�
 - **按钮**：复制已有 `VisuFbElemButton`；两处变量都要改成同一变量：`ConfiguredComplexInputs` 里的 `1186196937L` 和 `VisualElemMemberList` 的 `1647042231L`，签名 `Visu_TapInput`（点住为 TRUE）或 `Visu_ToggleInput`。
 - **指示灯（BOOL）**：用主画面现有的矩形模式（`VisuFbElemSimple` + `1999528970L` 绑状态变量），普通填充=灰（灭），报警填充/边框=亮灯色；颜色只能用当前样式存在的名字：`Green`/`Red`/`Yellow`/`Gray`/`White`/`Blue`，颜色值为有符号 Int32（绿 `-16711936`、红 `-65536`、黄 `-256`、Gray `-8355712`）。
 - **数值输入框**：`VisuFbElemSimple` 显示变量 `2477733581L` + `%s` + `InputActions` 的 `OnMouseClick`（默认模板即可）。
-- **页面跳转**：在 `GVL_system` 加 BOOL（如 `visu_goto_hoist` / `visu_goto_main`），按钮 Tap 绑该变量，PLC 中 `IF 变量 THEN 变量:=FALSE; VisuElems.CurrentVisu := '目标画面名'; END_IF`；同时把 `Visualization Manager.TcVMO` 的 `CurrentVisuGlobal` 改为 `true`（Use CurrentVisu variable），画面名与 `.TcVIS` 的 `Name` 完全一致。
-- **动态参数**：回零频率/减速距离等放 `DUT_Inverter` 里带初值，画面输入框直接绑 `GVL_AXIS.inverter.xxx`。
+- **页面跳转**：在 `GVL_system` 加 BOOL（如 `visu_goto_subpage` / `visu_goto_main`），按钮 Tap 绑该变量，PLC 中 `IF 变量 THEN 变量:=FALSE; VisuElems.CurrentVisu := '目标画面名'; END_IF`；同时把 `Visualization Manager.TcVMO` 的 `CurrentVisuGlobal` 改为 `true`（Use CurrentVisu variable），画面名与 `.TcVIS` 的 `Name` 完全一致。
+- **动态参数**：频率/减速距离等放 `DUT_Demo` 里带初值，画面输入框直接绑 `GVL_Demo.drive.xxx`。
 
 ### 5. 校验
 

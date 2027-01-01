@@ -7,7 +7,7 @@
 
 ```
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.16">
-  <Visu Name="HoistPos" Id="{画面GUID}">
+  <Visu Name="MainVisu" Id="{画面GUID}">
     <XmlArchive>
       <Data>
         <o xml:space="preserve" t="VisualObject">
@@ -58,10 +58,10 @@
 | 成员 ID | 含义 | 值示例 / 说明 |
 |---|---|---|
 | `823443203L` | **TextId（文字编号）** | 必须是带引号的字符串如 `"1100"`，对应 `GlobalTextList` 的 `TextID`；纯数字会报 `get_TextId()` Int32→String |
-| `390574330L` | 文字 / 显示格式 | `"回零频率(Hz)"` 或格式 `"%s"` `"%i"` `"%.3f"` `"%.2f"`；必须与文字表的 `TextDefault` 一致 |
-| `2477733581L` | 显示/输入变量 | `"GVL_AXIS.Axis[4].Position"`（VisuFbElemSimple、输入框、数值显示） |
-| `1999528970L` | **状态变量（颜色切换/LED）** | `"GVL_AXIS.inverter.Busy"`：FALSE 用普通填充/边框，TRUE 用报警填充/边框 |
-| `1186196937L` | 输入配置变量（ConfiguredComplexInputs 内） | `"GVL_AXIS.Axis[4].Home"`（Tap/Toggle 输入） |
+| `390574330L` | 文字 / 显示格式 | `"频率设定(Hz)"` 或格式 `"%s"` `"%i"` `"%.3f"` `"%.2f"`；必须与文字表的 `TextDefault` 一致 |
+| `2477733581L` | 显示/输入变量 | `"GVL_Demo.Axis[1].Position"`（VisuFbElemSimple、输入框、数值显示） |
+| `1999528970L` | **状态变量（颜色切换/LED）** | `"GVL_Demo.drive.Busy"`：FALSE 用普通填充/边框，TRUE 用报警填充/边框 |
+| `1186196937L` | 输入配置变量（ConfiguredComplexInputs 内） | `"GVL_Demo.Axis[1].Home"`（Tap/Toggle 输入） |
 | `1647042231L` | 旧版 toggle/tap 变量（按钮也要填） | 同上变量名（与 1186196937L 成对出现） |
 | `1649127785L` | X 坐标 | `"30"`（左上角像素） |
 | `357335551L` | Y 坐标 | `"434"` |
@@ -109,7 +109,7 @@
       <l n="VisualElemMemberList" t="VisualElemMemberCollection" cet="VisualElemMember">
         <o>
           <v n="Id">1186196937L</v>
-          <v n="Value">"GVL_system.visu_goto_hoist"</v>
+          <v n="Value">"GVL_system.visu_goto_subpage"</v>
         </o>
       </l>
     </o>
@@ -141,7 +141,7 @@ Toggle：`SignatureName="Visu_ToggleInput"`，`Name="Toggle"`，`Description="Co
    <l n="TextList" t="ArrayList" cet="TextListRow">
      <o>
        <v n="TextID">"1100"</v>
-       <v n="TextDefault">"4#卷扬Z 回零与定位"</v>
+       <v n="TextDefault">"示例画面"</v>
        <l n="LanguageTexts" t="ArrayList" />
      </o>
      ...
@@ -164,9 +164,9 @@ Toggle：`SignatureName="Visu_ToggleInput"`，`Name="Toggle"`，`Description="Co
 
 ## 10. 画面注册与全局设置
 
-**plcproj**（RebarMeshPLC.plcproj）：
+**plcproj**（SamplePLC.plcproj）：
 ```xml
-<Compile Include="VISUs\HoistPos.TcVIS">
+<Compile Include="VISUs\MainVisu.TcVIS">
   <SubType>Code</SubType>
   <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
 </Compile>
@@ -178,13 +178,13 @@ Toggle：`SignatureName="Visu_ToggleInput"`，`Name="Toggle"`，`Description="Co
 
 ## 11. 页面跳转（PLC 变量法）
 
-1. 在 GVL（如 `GVL_system.TcGVL`，`{attribute 'qualified_only'}`）加两个 BOOL：`visu_goto_hoist`、`visu_goto_main`。
+1. 在 GVL（如 `GVL_system.TcGVL`，`{attribute 'qualified_only'}`）加两个 BOOL：`visu_goto_subpage`、`visu_goto_main`。
 2. 两端各放一个 `Visu_TapInput` 按钮绑对应变量。
 3. PLC 主程序：
 ```st
-IF GVL_system.visu_goto_hoist THEN
-    GVL_system.visu_goto_hoist := FALSE;
-    VisuElems.CurrentVisu := 'HoistPos';
+IF GVL_system.visu_goto_subpage THEN
+    GVL_system.visu_goto_subpage := FALSE;
+    VisuElems.CurrentVisu := 'MainVisu';
 END_IF
 IF GVL_system.visu_goto_main THEN
     GVL_system.visu_goto_main := FALSE;
@@ -195,6 +195,6 @@ END_IF
 
 ## 12. 动态画面需要的数据（供参考）
 
-- 参数尽量放 DUT 带初值（如 `DUT_Inverter` 里 `HomeFreq:LREAL:=5.0; DecelArea:LREAL:=50.0;`），画面输入框绑 `GVL_AXIS.inverter.HomeFreq/DecelArea`。
-- 状态灯绑 BOOL：`GVL_AXIS.Axis[4].Homing/Homed/AbsDone/moveabs_local/Stop/Ready`、`GVL_AXIS.inverter.SW_PL/SW_NL/Busy`。
-- 数值显示：`GVL_AXIS.Axis[4].ActPos/ActVel/Position/Velocity`、`GVL_AXIS.inverter.controlWord/velocity/actVelocity`。
+- 参数尽量放 DUT 带初值（如 `DUT_Demo` 里 `FreqSet:LREAL:=5.0; DecelDist:LREAL:=50.0;`），画面输入框绑 `GVL_Demo.drive.FreqSet/DecelDist`。
+- 状态灯绑 BOOL：`GVL_Demo.Axis[1].Homing/Homed/AbsDone/moveabs_local/Stop/Ready`、`GVL_Demo.drive.SW_PL/SW_NL/Busy`。
+- 数值显示：`GVL_Demo.Axis[1].ActPos/ActVel/Position/Velocity`、`GVL_Demo.drive.controlWord/velocity/actVelocity`。

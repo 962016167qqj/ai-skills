@@ -1,6 +1,6 @@
 # TcVIS 画面踩坑对照表（实战记录）
 
-> 来源：2026-12-25/26 在 `卷扬程序简化_20261224_1704/修改后/RebarMesh/RebarMeshPLC` 上新建卷扬回零定位画面、改文字/指示灯/按钮/跳转的实战。
+> 来源：在 TwinCAT 3 工程上新建回零定位画面、修改文字/指示灯/按钮/跳转的实战记录。
 
 ## 22 条对照表
 
@@ -15,7 +15,7 @@
 | 7 | 结构 | 成员类型跟模板不一致（数字 vs 字符串） | 属性面板/反序列化报错 | 逐成员对比模板的“引号字符串 / 数字 / 布尔 / list”类型 |
 | 8 | GUID | 把主画面的 `GeneratedLMMDescriptions` 整块复制 | `Unknown type: 'Visualization__inp__vis'`、`GETELEMENTIDARRAY` 方法缺失 | 里面 61 个生成 GUID 必须全换新；更稳的做法是让 XAE 自己新建画面再搬元素 |
 | 9 | GUID | 元素 GUID、`GenElemInst_N`、`VisualElementId` 重号 | 选择异常、编译问题 | 每个元素唯一；`VisualElementOwningObjectGuid` 必须等于所属画面 Visu 的 Id |
-| 10 | 注册 | 新 `.TcVIS` 没登记 | XAE 看不到、不参与编译 | 在 `RebarMeshPLC.plcproj` 加 `<Compile Include="VISUs\Xxx.TcVIS">` 三段 |
+| 10 | 注册 | 新 `.TcVIS` 没登记 | XAE 看不到、不参与编译 | 在 `SamplePLC.plcproj` 加 `<Compile Include="VISUs\Xxx.TcVIS">` 三段 |
 | 11 | 样式 | 颜色名用了样式里不存在的 `Silver` | 18 条警告：项目 `<Silver>` 不能通过当前激活的可视化类型定义 | 只用现有名：`Green`/`Red`/`Yellow`/`Gray`/`White` 等；颜色值是带符号整数 |
 | 12 | 样式 | 自己琢磨圆形/灯的元素类型 | 字段不懂、容易缺成员 | 照主画面现成的矩形灯：`1999528970L` 绑状态变量，灰=灭、绿/红/黄=亮 |
 | 13 | 交互 | 按钮只填了 `ConfiguredComplexInputs` 里的变量 | 点了没反应 | 两处都填：`1186196937L` + 旧成员 `1647042231L`；签名用 `Visu_TapInput`/`Visu_ToggleInput` |
@@ -24,7 +24,7 @@
 | 16 | 布局 | 移元素只改 x/y/w/h | 点击热区、显示位置错位 | 中心坐标 `550940142L`/`1473355128L` 要一起改；加行时把下方元素整体下移 |
 | 17 | 缓存 | 已打开文件又改磁盘 | 旧内容覆盖新文件 | 保留现场编辑，单独用副本 |
 | 18 | 操作 | 错误列表残留历史异常 | 修好了还一直报，白追好几轮 | 每次验收前清空错误列表或重开解决方案，看是否**新增**报错 |
-| 19 | 工具 | Git Bash heredoc 把 Python 的 `\t` 吞成 `/t` | DUT 字段被写成 `/tHomeFreq`，文件坏 | 脚本里用 `chr(9)`、`chr(13)+chr(10)`，别写反斜杠转义 |
+| 19 | 工具 | Git Bash heredoc 把 Python 的 `\t` 吞成 `/t` | DUT 字段被写成 `/tFreqSet`，文件坏 | 脚本里用 `chr(9)`、`chr(13)+chr(10)`，别写反斜杠转义 |
 | 20 | 工具 | 切片插入时把 `</l>` 复制多一行 | `mismatched tag` XML 解析失败 | 每次写前备份；写后 `ET.parse` + 核对元素数量 |
 | 21 | 结构体 | DUT 变化 | 显示变量可能不匹配 | 核对类型、引用与离线编译结果，不操作现场 |
 | 22 | 验收 | 编译 `0 errors` 就以为搞定 | 警告从 3 条变 21 条都没发现 | 与本工程原警告逐条比较；再看画面文字/灯、离线模拟确认不新增报错 |
